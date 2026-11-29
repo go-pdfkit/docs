@@ -425,6 +425,52 @@ backend does not accept it, while `reader/signature` (see
 valid in `pdfsig`, the last one reported as "Total document signed". Use RSA or
 ECDSA when the reader is poppler.
 
+## Making a scan searchable
+
+Since [ops v0.45.0](https://github.com/go-pdfkit/ops/releases/tag/v0.45.0),
+`AddInvisibleText` draws the words a recogniser found over a scanned page, in
+invisible text (render mode 3), so the page can be searched, selected and copied
+while it looks exactly as it did. The design is Tesseract's "GlyphLessFont": one
+font for the whole file with a single empty glyph, and a ToUnicode map saying
+what each code means; each word is squeezed or stretched to its box.
+
+```go
+d, _ := ops.Open(scan)
+box, _ := d.PageBox(1) // left, bottom, right, top: what pixels are scaled onto
+err := d.AddInvisibleText(1, []ops.Word{
+	{Text: "Invoice", Box: [4]float64{72, 700, 130, 714}},
+	{Text: "tilted", Box: [4]float64{72, 600, 120, 612}, Angle: 2.5},
+})
+out, _ := d.Bytes()
+```
+
+A `Word` is its text (in logical order), a box in the page's user space (y up)
+and an optional baseline angle in degrees. Call it last: a page afterwards
+tiled by n-up, poster or divide is drawn from its own content and loses the
+words.
+
+```
+pdfops ocrtext -hocr page1.hocr scan.pdf searchable.pdf        # tesseract page.png page1 hocr
+pdfops ocrtext -words words.json -page 3 scan.pdf searchable.pdf
+```
+
+`-words` takes `{"pages":[{"page":1,"words":[{"text":"…","box":[l,b,r,t],
+"angle":0}]}]}` or a bare array for the page `-page` names (unknown fields are
+refused); `-hocr` takes Tesseract's hOCR, whose pixel boxes are scaled to the
+page and whose line baselines become the angle.
+
+**It refuses**: invalid UTF-8, control characters, an empty text, a box that is
+empty, inverted or not finite, a page that is not read from a file (blank,
+tiled or picture pages), and a page that is also redacted, because the words
+would give back what the redaction took out. Bounds: 100 000 words per page,
+4096 characters per word. Characters beyond the Basic Multilingual Plane take
+private-use codes with a surrogate-pair ToUnicode entry.
+
+Checked against: our own text extraction (words back in order), poppler
+`pdftotext` (same order; it reorders right-to-left words itself for display),
+a render that is pixel-identical to the input, `qpdf --check` and `mutool`.
+⚠ This draws a recogniser's words; it does not recognise anything itself.
+
 ## Turning the text into paths
 
 Since [ops v0.43.0](https://github.com/go-pdfkit/ops/releases/tag/v0.43.0),
