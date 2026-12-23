@@ -12,12 +12,12 @@ hugo --minify   # build into public/
 ```toml
 # go.mod
 require github.com/imfing/hextra v0.13.0
-replace github.com/imfing/hextra => github.com/tannevaled/hextra v0.16.0
+replace github.com/imfing/hextra => github.com/tannevaled/hextra v0.26.0
 ```
 
 The fork keeps upstream's module path, so it is reached through a `replace`
 rather than by importing a different path, and it is tagged independently and
-ahead — `v0.16.0` against upstream's `v0.13.0`. **This repository is the first
+ahead — `v0.26.0` against upstream's `v0.13.0`. **This repository is the first
 in the fleet to consume it**, so the two lines above are the pattern the others
 copy.
 
