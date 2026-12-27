@@ -27,7 +27,8 @@ versions, crop, resize, split; n-up,
 booklet, overlay and underlay, blank pages; watermarks, page numbers, Bates
 stamps and free stamps; placing a picture — a signature, a logo, a seal;
 sanitize, flatten, strip; compress, encrypt, decrypt and permissions;
-straightening a scan; font to outline, which turns the text into paths; and
+straightening a scan; font to outline, which turns the text into paths;
+listing a document's fonts, the table poppler `pdffonts` prints; and
 reading a page back as text or as pictures, or
 [as a web page](../as-a-document/#as-a-web-page).
 
@@ -530,6 +531,8 @@ pdfops encrypt -user letmein -allow print,copy plain.pdf locked.pdf
 pdfops -password letmein permissions locked.pdf
 pdfops text -layout -pages 1 paper.pdf
 pdfops images paper.pdf pictures/
+pdfops fonts -f 2 -l 5 paper.pdf
+pdfops fonts -set papers/
 pdfops html report.pdf report.html
 pdfops deskew scan.pdf straight.pdf
 pdfops outlinetext -pages 1-3 report.pdf paths.pdf
