@@ -411,10 +411,11 @@ page 1"*.
 ## Redacting a passage
 
 {{< callout type="warning" >}}
-**Known problem: rotated text can stay in the file even when Redact reports
-success.** Do not rely on it for sensitive documents until this is fixed. It
-affects the library's `Redact` from v0.28.0 to v0.47.0, which this workbench
-uses:
+**Known problem: text drawn turned, slanted, mirrored or stretched can stay in
+the file even when Redact reports success.** Do not rely on it for sensitive
+documents. It affects the library's `Redact`, which this workbench uses, in
+every release from v0.28.0 on, including the current one, until this notice is
+removed:
 [go-pdfkit/ops issue #133](https://github.com/go-pdfkit/ops/issues/133).
 {{< /callout >}}
 
