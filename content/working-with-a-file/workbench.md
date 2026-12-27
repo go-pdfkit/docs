@@ -410,6 +410,14 @@ page 1"*.
 
 ## Redacting a passage
 
+{{< callout type="warning" >}}
+**Known problem: rotated text can stay in the file even when Redact reports
+success.** Do not rely on it for sensitive documents until this is fixed. It
+affects the library's `Redact` from v0.28.0 to v0.47.0, which this workbench
+uses:
+[go-pdfkit/ops issue #133](https://github.com/go-pdfkit/ops/issues/133).
+{{< /callout >}}
+
 **Redact**, on the same tab as the selection, takes the selected words **out of
 the file**. It is the only verb there that destroys anything, and the only one a
 saved document cannot be talked out of.
@@ -418,7 +426,8 @@ saved document cannot be talked out of.
 standard data leak: the text stays in the page's content stream, so anyone can
 copy it out from under the box, and a command-line reader prints it. So this
 removes the operator that drew the text, and says which it did — *"removed 17
-characters from 1 page — the text is gone from the file, not covered"*.
+characters from 1 page — WARNING: rotated text can stay in the file (ops
+#133)"*.
 
 ISO 32000-1 §12.5.6.23 is explicit about the difference. A conforming reader
 applying a redaction *"shall remove all traces of the specified content"*, and
