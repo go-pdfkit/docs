@@ -24,6 +24,72 @@ pdfops markdown report.pdf > report.md
 pdfops markdown -json report.pdf    # one record per page, for a retrieval pipeline
 ```
 
+## As a web page
+
+Since [ops v0.47.0](https://github.com/go-pdfkit/ops/releases/tag/v0.47.0),
+`pdfops html` writes the same reading as an HTML page. `-pages` chooses which
+pages, as it does for the other verbs.
+
+```sh
+pdfops html report.pdf report.html
+```
+
+It says what it wrote:
+
+```text
+report.html	489 bytes
+```
+
+and, for a one-page report with two headings, a paragraph and a table, this is
+the whole file:
+
+```html
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+</head>
+<body>
+<h1>Quarterly report</h1>
+<p>The workshop shipped two releases this quarter. The figures are small on purpose, so that they fit on one page.</p>
+<h2>Releases</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Release</th>
+      <th>Verbs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>v0.45.1</td>
+      <td>64</td>
+    </tr>
+    <tr>
+      <td>v0.47.0</td>
+      <td>67</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>
+```
+
+It is the document, not a picture of the pages: fonts, margins and line breaks
+are not reproduced, and [what is not read](#what-it-does-not-read) is not in
+it either. Because the input is a file somebody else made, the page is written
+with [go-richdoc/html](https://github.com/go-richdoc/html)'s writer for
+untrusted documents: no script URL, no raw markup, nothing loaded from another
+origin.
+
+Two known gaps
+([ops#135](https://github.com/go-pdfkit/ops/issues/135)):
+
+- **The page has no `<title>`.**
+- **No test ties the verb to the untrusted writer.** The writer is tested when
+  called directly; swapping it out inside the verb would leave the tests
+  passing.
+
 ## A PDF has no headings
 
 It has instructions for drawing glyphs at places. Everything a reader sees
